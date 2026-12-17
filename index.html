@@ -1,0 +1,1084 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width,initial-scale=1"
+  /><title>RSInferSkill · Inference Optimization</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      font:
+        14px Arial,
+        "Microsoft YaHei",
+        sans-serif;
+      color: #192136;
+      background: #f6f7fb;
+    }
+    aside {
+      position: fixed;
+      inset: 0 auto 0 0;
+      width: 204px;
+      background: white;
+      border-right: 1px solid #e6e8f1;
+      padding: 24px 15px;
+      display: flex;
+      flex-direction: column;
+    }
+    strong,
+    button,
+    header,
+    .row,
+    .flex {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    strong {
+      font-size: 18px;
+      padding: 0 4px 26px;
+      letter-spacing: -0.6px;
+    }
+    svg {
+      vertical-align: middle;
+    }
+    button,
+    select,
+    input,
+    textarea {
+      font: inherit;
+      color: inherit;
+      background: white;
+      border: 1px solid #dfe2ec;
+      border-radius: 8px;
+      padding: 10px 14px;
+      cursor: pointer;
+    }
+    button:hover,
+    aside button.on {
+      background: #eeedff;
+      color: #594bd9;
+    }
+    aside button {
+      width: 100%;
+      border: 0;
+      padding: 13px;
+      color: #596379;
+      margin: 2px 0;
+      gap: 13px;
+    }
+    small,
+    .muted {
+      color: #80899d;
+      font-size: 12px;
+    }
+    aside small {
+      margin: 23px 14px 9px;
+    }
+    .primary {
+      background: #6255e6;
+      color: white;
+      border-color: #6255e6;
+    }
+    .primary:hover {
+      background: #5042ce;
+      color: white;
+    }
+    main {
+      margin-left: 204px;
+    }
+    header {
+      background: white;
+      border-bottom: 1px solid #e6e8f1;
+      height: 68px;
+      padding: 0 3%;
+    }
+    .row {
+      justify-content: space-between;
+    }
+    .push {
+      margin-left: auto;
+    }
+    section {
+      max-width: 1550px;
+      margin: auto;
+      padding: 26px 3%;
+    }
+    h1 {
+      font-size: 25px;
+      margin: 0 0 6px;
+    }
+    h2 {
+      font-size: 16px;
+      margin: 0;
+    }
+    p {
+      line-height: 1.7;
+      margin: 7px 0;
+      color: #657087;
+    }
+    .grid {
+      display: grid;
+      gap: 17px;
+      margin: 21px 0;
+      grid-template-columns: repeat(4, 1fr);
+    }
+    article,
+    dialog {
+      background: white;
+      border-radius: 13px;
+      border: 1px solid #e5e8f0;
+      padding: 20px;
+      box-shadow: 0 2px 4px #22294b03;
+      min-width: 0;
+    }
+    i {
+      display: inline-grid;
+      place-items: center;
+      width: 33px;
+      height: 33px;
+      border-radius: 9px;
+      font-style: normal;
+    }
+    b.big {
+      display: block;
+      font-size: 28px;
+      letter-spacing: -1px;
+      margin: 15px 0 10px;
+    }
+    em {
+      font-size: 12px;
+      color: #8490a5;
+      font-style: normal;
+      letter-spacing: 0;
+      font-weight: 400;
+    }
+    .mid {
+      grid-template-columns: 1.9fr 1fr;
+    }
+    .pill {
+      display: inline-block;
+      background: #e7f8f2;
+      color: #088669;
+      border-radius: 6px;
+      padding: 4px 8px;
+      font-size: 12px;
+    }
+    .bad {
+      color: #cc5349;
+      background: #fff0ed;
+    }
+    .wait {
+      color: #a87313;
+      background: #fff6de;
+    }
+    .tag {
+      color: #6153db;
+      background: #efedff;
+    }
+    .event {
+      position: relative;
+      display: flex;
+      gap: 12px;
+      margin-top: 21px;
+      font-size: 13px;
+    }
+    .event i {
+      flex-shrink: 0;
+      z-index: 1;
+    }
+    .event + .event:before {
+      content: "";
+      position: absolute;
+      left: 16px;
+      top: -34px;
+      height: 36px;
+      border-left: 1px dashed #cad0de;
+    }
+    .event small {
+      display: block;
+      margin-top: 6px;
+    }
+    .link {
+      border: none;
+      color: #5c50d9;
+      font-size: 13px;
+      padding: 5px;
+      background: transparent;
+    }
+    table {
+      border-collapse: collapse;
+      width: 100%;
+      white-space: nowrap;
+      text-align: left;
+      font-size: 13px;
+    }
+    th,
+    td {
+      padding: 14px 12px;
+      border-bottom: 1px solid #eef0f6;
+    }
+    th {
+      background: #f8f9fc;
+      font-weight: 500;
+      color: #737f96;
+    }
+    tbody tr {
+      cursor: pointer;
+    }
+    tbody tr:hover {
+      background: #f6f6ff;
+    }
+    .scroll {
+      overflow: auto;
+      margin: 17px -8px 0;
+    }
+    dialog {
+      width: min(610px, 94%);
+      padding: 26px;
+    }
+    dialog::backdrop {
+      background: #161b3859;
+    }
+    textarea,
+    pre {
+      width: 100%;
+      background: #f6f7fc;
+      padding: 14px;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+      font: 13px/1.55 monospace;
+      cursor: text;
+    }
+    select {
+      padding: 8px;
+      font-size: 13px;
+      max-width: 100%;
+    }
+    .cards {
+      grid-template-columns: repeat(3, 1fr);
+    }
+    .cards article {
+      display: grid;
+      gap: 12px;
+    }
+    .plot {
+      width: 100%;
+      height: 213px;
+      display: block;
+      margin-top: 12px;
+    }
+    .plot circle:hover {
+      r: 6;
+    }
+    .avatar {
+      border-radius: 50%;
+      background: #eae7fd;
+      color: #5848ca;
+      font-weight: bold;
+    }
+    @media (max-width: 1100px) {
+      aside {
+        width: 170px;
+      }
+      main {
+        margin-left: 170px;
+      }
+      .grid {
+        gap: 10px;
+      }
+      article {
+        padding: 14px;
+      }
+      .grid:not(.mid, .cards) {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+    @media (max-width: 850px) {
+      aside {
+        position: static;
+        width: 100%;
+        flex-direction: row;
+        overflow: auto;
+        padding: 8px;
+      }
+      aside button {
+        white-space: nowrap;
+        width: auto;
+      }
+      aside small,
+      aside footer {
+        display: none;
+      }
+      strong {
+        white-space: nowrap;
+        padding: 0 10px;
+        font-size: 16px;
+      }
+      main {
+        margin: 0;
+      }
+      .mid,
+      .cards {
+        grid-template-columns: 1fr;
+      }
+      header,
+      .row,
+      .flex {
+        flex-wrap: wrap;
+      }
+      header {
+        height: auto;
+        padding: 12px;
+      }
+      .big {
+        font-size: 22px !important;
+      }
+      .plot {
+        height: auto;
+      }
+      section {
+        padding: 16px 3%;
+      }
+      button {
+        padding: 8px;
+      }
+      .spark {
+        display: none;
+      }
+    }
+    @media (max-width: 1260px) {
+      .spark {
+        display: none;
+      }
+    }
+    .event {
+      overflow-wrap: anywhere;
+    }
+    aside button {
+      padding: 12px 7px;
+    }
+    small {
+      overflow-wrap: anywhere;
+    }
+  </style>
+  <aside id="nav"></aside>
+  <main>
+    <header id="bar"></header>
+    <section id="view"></section>
+  </main>
+  <dialog id="box"></dialog>
+  <script>
+    const paths = [
+      "M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z",
+      "M9 3h6 M10 3v7L3 21h18L14 10V3 M7 15h10",
+      "M12 2l10 5-10 5L2 7z M2 12l10 5 10-5 M2 17l10 5 10-5",
+      "M3 5h13l-3-3 M16 5l-3 3 M21 19H8l3-3 M8 19l3 3 M4 5v14 M20 5v14",
+      "M5 5h14v14H5z M9 9h6v6H9z M9 2v3 M15 2v3 M9 19v3 M15 19v3 M2 9h3 M2 15h3 M19 9h3 M19 15h3",
+      "M12 3v18 M3 12h18",
+      "M2 13h5l3-9 4 16 3-7h5",
+      "M12 6a8 8 0 1 0 .01 0 M12 9v5l3 1 M10 2h4",
+      "M3 17l6-6 4 4 8-10 M14 5h7v7",
+      "M4 12l5 5L20 6",
+      "M3 12a9 9 0 1 0 3-7L3 8 M3 3v5h5 M12 7v5l4 2",
+      "M12 2l2.5 7.5L22 12l-7.5 2.5L12 22l-2.5-7.5L2 12l7.5-2.5z",
+    ];
+    const icon = (n) =>
+        '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="' +
+        paths[n] +
+        '"/></svg>',
+      colors = ["#6758e7", "#159f88", "#3382e6", "#eb9234"],
+      badge = (n, c = 0) =>
+        '<i style="color:' +
+        colors[c] +
+        ";background:" +
+        colors[c] +
+        '15">' +
+        icon(n) +
+        "</i>",
+      esc = (s) =>
+        String(s)
+          .replaceAll("&", "&amp;")
+          .replaceAll("<", "&lt;")
+          .replaceAll(">", "&gt;")
+          .replaceAll('"', "&quot;");
+    const pages = [
+        "Overview",
+        "Experiments",
+        "Skills",
+        "Skill history",
+        "Environment",
+      ],
+      skills = [
+        "Diagnose",
+        "Prefill",
+        "Decode",
+        "KV Cache",
+        "Parallelism",
+        "Speculative",
+        "Hardware",
+        "Validation",
+        "Meta-Skill",
+      ],
+      desc = [
+        "Identify bottlenecks from baseline latency and GPU memory use.",
+        "Tune chunk sizes and token budgets for long prompts.",
+        "Tune sequence concurrency and token scheduling.",
+        "Evaluate cache block size, capacity and precision.",
+        "Compare tensor, expert, pipeline and data parallelism.",
+        "Explore draft models and speculative lookahead.",
+        "Evaluate precision choices for the target GPU.",
+        "Review correctness, long-context stability and regressions.",
+        "Replay evidence to promote or retire configurations.",
+      ];
+    const base = {
+      gpu: "NVIDIA H100 80GB × 8",
+      model: "Llama-3.1-70B@r1",
+      engine: "vLLM 0.8.5",
+      load: "32K input / 512 output / concurrency  16",
+      baseline: "bf16-tp8-default",
+      before: { tps: 1200, ttft: 380, tpot: 28, memory: 91, start: 90 },
+    };
+    const configs = [
+      { chunk: 2048 },
+      { maxSeq: 64 },
+      { block: 16, kv: "auto", capacity: 0.9 },
+      { tp: 4, ep: false, pp: 2, dp: 1 },
+      { draft: "Llama-3.2-1B", tokens: 4 },
+      { dtype: "bfloat16" },
+    ];
+    const demo = [
+      1220, 1295, 1260, 1360, 1410, 1370, 1490, 1450, 1530, 1590, 1550, 1670,
+      1620, 1740, 1700, 1850,
+    ].map((t, i) => {
+      let k = [1, 1, 2, 2, 3, 3, 4, 4, 6, 6, 5, 5, 2, 2, 1, 1][i];
+      return {
+        ...base,
+        id: "EXP-" + (1001 + i),
+        skill: skills[k],
+        params: i >= 14 ? { chunk: 4096 } : configs[k - 1],
+        after: {
+          tps: t,
+          ttft: 370 - i * 9,
+          tpot: 27 - i * 0.6,
+          memory: 89 - i * 0.7,
+          start: 88,
+        },
+        correct: i !== 12,
+        longStable: true,
+      };
+    });
+    let real = JSON.parse(localStorage.getItem("rsinferskill-v1") || "[]"),
+      live = !!real.length,
+      page = 0,
+      env = 0,
+      metric = "tps",
+      rows,
+      groups,
+      versions,
+      historyRows;
+    const keys = ["gpu", "model", "engine", "load", "baseline"],
+      metrics = ["tps", "ttft", "tpot", "memory", "start"],
+      names = [
+        "Throughput",
+        "Time to first token",
+        "Time per token",
+        "GPU memory",
+        "Startup time",
+      ],
+      units = ["tok/s", "ms", "ms", "%", "s"],
+      sig = (r) =>
+        JSON.stringify(
+          keys.map((k) => r[k]).concat(metrics.map((k) => r.before[k])),
+        ),
+      gain = (r) => 100 * (r.after.tps / r.before.tps - 1),
+      pct = (x) => (x >= 0 ? "+" : "") + x.toFixed(1) + "%",
+      fail = (r) =>
+        [
+          !r.correct && "Correctness failed",
+          !r.longStable && "Unstable long context",
+          r.after.tps / r.before.tps < 1.03 && "Throughput gain below 3%",
+          ...metrics
+            .slice(1)
+            .map(
+              (k, i) =>
+                r.after[k] / r.before[k] > 1.05 &&
+                names[i + 1] + " regressed by more than 5%",
+            ),
+        ].filter(Boolean);
+    function evolve() {
+      versions = [];
+      historyRows = [];
+      for (let r of rows) {
+        let key = r.skill + JSON.stringify(Object.entries(r.params).sort()),
+          v = versions.findLast(
+            (x) =>
+              x.key === key && x.state !== "Retired" && x.state !== "Archived",
+          );
+        if (!v) {
+          v = {
+            key,
+            skill: r.skill,
+            params: r.params,
+            version:
+              "v" + (1 + versions.filter((x) => x.skill === r.skill).length),
+            state: "Candidate",
+            ids: [],
+          };
+          versions.push(v);
+        }
+        v.ids.push(r.id);
+        if (fail(r).length) v.state = "Retired";
+        else if (v.ids.length >= 2) {
+          for (let x of versions)
+            if (x !== v && x.skill === r.skill && x.state === "Active")
+              x.state = "Archived";
+          v.state = "Active";
+        }
+        historyRows.unshift({ ...r, version: v.version, state: v.state });
+      }
+    }
+    function go(n) {
+      page = n;
+      render();
+    }
+    function render() {
+      let all = live ? real : demo;
+      groups = [...new Set(all.map(sig))];
+      rows = all.filter((r) => sig(r) === groups[env]);
+      evolve();
+      nav.innerHTML =
+        '<strong><svg width="32" height="34" viewBox="0 0 32 34"><path fill="#6656ed" d="M16 0L32 9 16 18 0 9Z M0 14L16 23 32 14V20L16 29 0 20Z"/><path fill="#9f94ff" d="M5 25L16 31 27 25 16 34Z"/></svg>RSInferSkill</strong><small>Workspace</small>' +
+        pages
+          .map(
+            (p, i) =>
+              '<button class="' +
+              (i === page ? "on" : "") +
+              '" onclick="go(' +
+              i +
+              ')">' +
+              icon(i) +
+              p +
+              "</button>",
+          )
+          .join("") +
+        '<footer style="margin-top:auto;padding:14px"><span class=pill>● Local mode</span><p>RSI Engine · v1.0</p></footer>';
+      bar.innerHTML =
+        "<span class=muted>Inference Optimization  / </span>" +
+        pages[page] +
+        '<select class=push onchange="live=this.selectedIndex===1;env=0;render()"><option>Demo data</option><option ' +
+        (live ? "selected" : "") +
+        ">Measured runs</option></select><i class=avatar>RS</i>";
+      let top =
+        "<div class=row><div><h1>" +
+        (page ? pages[page] : "Performance overview") +
+        "</h1><small>" +
+        (rows.length
+          ? esc(rows[0].model + " · " + rows[0].engine + " · " + rows[0].gpu)
+          : "Import paired measurements to get started.") +
+        "</small></div><div class=flex>" +
+        (groups.length > 1
+          ? '<select onchange="env=+this.value;render()">' +
+            groups
+              .map(
+                (g, i) =>
+                  "<option value=" +
+                  i +
+                  " " +
+                  (i === env ? "selected" : "") +
+                  ">Environment  " +
+                  (i + 1) +
+                  " · " +
+                  esc(JSON.parse(g)[1]) +
+                  "</option>",
+              )
+              .join("") +
+            "</select>"
+          : "") +
+        '<button class=primary onclick="add()">' +
+        icon(5) +
+        "Import runs</button></div></div><br>";
+      view.innerHTML =
+        top +
+        (!rows.length && page !== 2
+          ? "<article>No measurements yet. Select Import runs to view the JSON template.</article>"
+          : [dashboard, () => table(false), library, life, environment][
+              page
+            ]());
+    }
+    function line(a, c, w, h, mini = false) {
+      let lo = Math.min(...a),
+        hi = Math.max(...a),
+        pad = (hi - lo || hi) * 0.15;
+      lo -= pad;
+      hi += pad;
+      let x = (i) => (a.length === 1 ? w / 2 : (i * w) / (a.length - 1)),
+        y = (v) => (h * (hi - v)) / (hi - lo),
+        pts = a.map((v, i) => x(i) + "," + y(v)).join(" "),
+        id = "g" + w + c.slice(1);
+      return (
+        "<svg " +
+        (mini ? 'class=spark width="72" height="39"' : "class=plot") +
+        ' viewBox="' +
+        (mini ? "-2 -2 76 43" : "-56 -12 635 219") +
+        '"><defs><linearGradient id="' +
+        id +
+        '" x2="0" y2="1"><stop stop-color="' +
+        c +
+        '" stop-opacity=".23"/><stop offset="1" stop-color="' +
+        c +
+        '" stop-opacity=".01"/></linearGradient></defs>' +
+        (mini
+          ? ""
+          : Array.from(
+              { length: 5 },
+              (_, i) =>
+                '<path stroke="#e4e7ef" stroke-dasharray="4 4" d="M0 ' +
+                (h * i) / 4 +
+                "h" +
+                w +
+                '"/><text x="-12" y="' +
+                ((h * i) / 4 + 4) +
+                '" text-anchor="end" fill="#8791a5" font-size="12">' +
+                +(hi - ((hi - lo) * i) / 4).toFixed(1) +
+                "</text>",
+            ).join("")) +
+        '<polygon points="' +
+        x(0) +
+        "," +
+        h +
+        " " +
+        pts +
+        " " +
+        x(a.length - 1) +
+        "," +
+        h +
+        '" fill="url(#' +
+        id +
+        ')"/><polyline points="' +
+        pts +
+        '" stroke="' +
+        c +
+        '" stroke-width="' +
+        (mini ? 2 : 3) +
+        '" fill="none" stroke-linejoin="round"/>' +
+        a
+          .map((v, i) =>
+            mini && a.length > 1
+              ? ""
+              : '<circle cx="' +
+                x(i) +
+                '" cy="' +
+                y(v) +
+                '" r="3.5" fill="white" stroke="' +
+                c +
+                '" stroke-width="2"><title>' +
+                esc(rows[rows.length - a.length + i].id) +
+                " · " +
+                v +
+                "</title></circle>" +
+                (!mini && i % Math.ceil(a.length / 6) === 0
+                  ? '<text x="' +
+                    x(i) +
+                    '" y="200" text-anchor="middle" fill="#8791a5" font-size="12">#' +
+                    (i + 1) +
+                    "</text>"
+                  : ""),
+          )
+          .join("") +
+        "</svg>"
+      );
+    }
+    function dashboard() {
+      let r = rows.at(-1),
+        a = rows.slice(-80);
+      return (
+        '<div class=grid style="margin-top:2px">' +
+        metrics
+          .slice(0, 4)
+          .map((k, i) => {
+            let d = 100 * (r.after[k] / r.before[k] - 1);
+            return (
+              "<article><div class=flex>" +
+              badge([8, 7, 6, 4][i], i) +
+              names[i] +
+              "</div><div class=row><b class=big>" +
+              +r.after[k].toFixed(2) +
+              " <em>" +
+              units[i] +
+              "</em></b>" +
+              line(
+                a.map((t) => t.after[k]),
+                colors[i],
+                72,
+                39,
+                true,
+              ) +
+              '</div><small><span class="pill ' +
+              ((i ? -d : d) < 0 ? "bad" : "") +
+              '">' +
+              pct(d) +
+              "</span> vs baseline</small></article>"
+            );
+          })
+          .join("") +
+        '</div><div class="grid mid"><article><div class=row><h2>Performance trends</h2><select onchange="metric=this.value;render()">' +
+        metrics
+          .map(
+            (k, i) =>
+              '<option value="' +
+              k +
+              '" ' +
+              (k === metric ? "selected" : "") +
+              ">" +
+              names[i] +
+              "</option>",
+          )
+          .join("") +
+        '</select></div><p style="font-size:12px"><span style="color:#6455e6">●</span> Observed (' +
+        units[metrics.indexOf(metric)] +
+        ")  · Last " +
+        a.length +
+        " runs in import order</p>" +
+        line(
+          a.map((t) => t.after[metric]),
+          colors[0],
+          550,
+          174,
+        ) +
+        '</article><article><div class=row><h2>Skill activity</h2><button class=link onclick="go(3)">View history ›</button></div>' +
+        historyRows
+          .slice(0, 4)
+          .map(
+            (t, i) =>
+              "<div class=event>" +
+              badge(
+                t.state === "Retired" ? 6 : t.state === "Candidate" ? 11 : 9,
+                t.state === "Retired" ? 3 : t.state === "Candidate" ? 0 : 1,
+              ) +
+              "<div><b>" +
+              t.skill +
+              " " +
+              t.version +
+              "</b> " +
+              t.state +
+              "<small>" +
+              esc(t.id) +
+              " · Throughput " +
+              pct(gain(t)) +
+              "</small></div></div>",
+          )
+          .join("") +
+        "</article></div>" +
+        table(true)
+      );
+    }
+    function pill(s) {
+      return (
+        '<span class="pill ' +
+        (["Retired", "Failed"].includes(s)
+          ? "bad"
+          : s === "Candidate"
+            ? "wait"
+            : s === "Archived"
+              ? "tag"
+              : "") +
+        '">' +
+        s +
+        "</span>"
+      );
+    }
+    function table(short) {
+      return (
+        "<article><div class=row><h2>" +
+        (short ? "Recent runs" : "Experiment log · " + rows.length) +
+        "</h2>" +
+        (short
+          ? '<button class=link onclick="go(1)">View all ›</button>'
+          : '<button onclick="save(rows)">Export runs</button>') +
+        "</div><div class=scroll><table><thead><tr><th>Run ID</th><th>Skill</th><th>Throughput (tok/s)</th><th>TTFT (ms)</th><th>Throughput gain</th><th>Validation</th><th></th></tr></thead><tbody>" +
+        historyRows
+          .slice(0, short ? 5 : undefined)
+          .map(
+            (t, i) =>
+              '<tr onclick="detail(' +
+              i +
+              ')"><td>' +
+              esc(t.id) +
+              "</td><td><b>" +
+              t.skill +
+              "</b> <small>" +
+              t.version +
+              "</small></td><td>" +
+              t.after.tps +
+              "</td><td>" +
+              t.after.ttft +
+              '</td><td style="color:' +
+              (gain(t) >= 0 ? "#0b9977" : "#db504d") +
+              '">' +
+              pct(gain(t)) +
+              "</td><td>" +
+              pill(fail(t).length ? "Failed" : "Passed") +
+              "</td><td><button class=link>Details ›</button></td></tr>",
+          )
+          .join("") +
+        "</tbody></table></div></article>"
+      );
+    }
+    function modal(title, body) {
+      box.innerHTML =
+        "<div class=row><h2>" +
+        title +
+        '</h2><button class=link style="font-size:22px" onclick="box.close()">×</button></div>' +
+        body;
+      if (!box.open) box.showModal();
+    }
+    function detail(i) {
+      let r = historyRows[i];
+      modal(
+        esc(r.id) + " · " + r.skill + " " + r.version,
+        "<p>" +
+          esc(keys.map((k) => r[k]).join(" · ")) +
+          "</p>" +
+          pill(r.state) +
+          " " +
+          (fail(r).join(", ") || "All checks passed") +
+          "<pre>" +
+          esc(JSON.stringify(r.params, null, 2)) +
+          "</pre><table><tr><th>Metric</th><th>Baseline</th><th>Run</th></tr>" +
+          metrics
+            .map(
+              (k, j) =>
+                "<tr><td>" +
+                names[j] +
+                " (" +
+                units[j] +
+                ")</td><td>" +
+                r.before[k] +
+                "</td><td>" +
+                r.after[k] +
+                "</td></tr>",
+            )
+            .join("") +
+          "</table><p>Correctness " +
+          (r.correct ? "Passed" : "Failed") +
+          " Long context " +
+          (r.longStable ? "Stable" : "Failed") +
+          "</p>",
+      );
+    }
+    function life() {
+      return (
+        "<article><h2>Version history</h2><p>Two passes for the same configuration activate it and archive the previous version in this environment. A single failure retires it. Select a run to inspect the decision.</p><div class=scroll><table><tr><th>Skill</th><th>Status</th><th>Parameters</th><th>Evidence</th></tr>" +
+        versions
+          .slice()
+          .reverse()
+          .map(
+            (v) =>
+              "<tr><td>" +
+              v.skill +
+              " " +
+              v.version +
+              "</td><td>" +
+              pill(v.state) +
+              "</td><td>" +
+              esc(JSON.stringify(v.params)) +
+              "</td><td class=flex>" +
+              v.ids
+                .map(
+                  (id) =>
+                    '<button class=link onclick="detail(' +
+                    historyRows.findIndex((r) => r.id === id) +
+                    ')">' +
+                    esc(id) +
+                    "</button>",
+                )
+                .join("") +
+              "</td></tr>",
+          )
+          .join("") +
+        "</table></div></article>"
+      );
+    }
+    function environment() {
+      return (
+        "<article><h2>Environment  " +
+        (env + 1) +
+        "</h2>" +
+        keys
+          .map(
+            (k, i) =>
+              "<p>" +
+              [
+                "GPU",
+                "Model version",
+                "Engine version",
+                "Workload",
+                "Baseline config",
+              ][i] +
+              " <b>" +
+              esc(rows[0][k]) +
+              "</b></p>",
+          )
+          .join("") +
+        "<pre>" +
+        esc(JSON.stringify(rows[0].before, null, 2)) +
+        "</pre><p>Reuse requires an exact match on all fields and baseline metrics. The importer supplies the environment details.</p></article>"
+      );
+    }
+    function library() {
+      return (
+        '<div class="grid cards" style="margin-top:0">' +
+        skills
+          .map(
+            (s, i) =>
+              "<article><div class=flex>" +
+              badge([6, 2, 8, 4, 3, 11, 4, 9, 10][i], i % 4) +
+              "<h2>" +
+              s +
+              "</h2></div><p>" +
+              desc[i] +
+              "</p><button " +
+              (!rows.length ? "disabled" : "") +
+              ' onclick="run(' +
+              i +
+              ')">' +
+              ([
+                "Diagnose",
+                "",
+                "",
+                "",
+                "",
+                "",
+                "",
+                "Review latest run",
+                "Replay history",
+              ][i] || "Generate plan") +
+              " ›</button></article>",
+          )
+          .join("") +
+        "</div>"
+      );
+    }
+    let plan;
+    function run(i) {
+      let r = rows.at(-1),
+        b = r.before;
+      if (i === 7) return detail(0);
+      if (i === 8) {
+        evolve();
+        return go(3);
+      }
+      if (!i) {
+        let n = b.memory >= 90 ? 3 : b.ttft >= 300 ? 1 : b.tpot >= 25 ? 2 : 6;
+        return modal(
+          "Baseline diagnosis",
+          "<p>Check in order of priority. Memory  ≥ 90%, TTFT ≥ 300 ms, TPOT ≥ 25 ms. Otherwise inspect hardware. These thresholds are screening heuristics.</p><pre>" +
+            esc(JSON.stringify(b, null, 2)) +
+            '</pre><button class=primary onclick="run(' +
+            n +
+            ')">Test  ' +
+            skills[n] +
+            "</button>",
+        );
+      }
+      let v =
+        versions.find((x) => x.skill === skills[i] && x.state === "Active") ||
+        versions.findLast(
+          (x) => x.skill === skills[i] && x.state === "Candidate",
+        );
+      plan = {
+        source: live ? "measured" : "demo",
+        ...Object.fromEntries(keys.map((k) => [k, r[k]])),
+        before: b,
+        skill: skills[i],
+        version: v?.version || "seed",
+        params: v?.params || configs[i - 1],
+        evidence: v?.ids || [],
+      };
+      if (
+        !v &&
+        versions.some((x) => x.skill === skills[i] && x.state === "Retired")
+      )
+        return modal(
+          "New parameters required",
+          "<p>A prior configuration failed. Import a paired run with revised parameters before generating another plan.</p>",
+        );
+      modal(
+        "Experiment plan · " + skills[i],
+        "<p>Map these generic parameters to your engine. Verify compatibility in isolation and repeat the benchmark under the same workload.</p><pre>" +
+          esc(JSON.stringify(plan, null, 2)) +
+          '</pre><button class=primary onclick="save(plan)">Export plan as JSON</button>',
+      );
+    }
+    function save(data) {
+      let a = document.createElement("a");
+      a.href = URL.createObjectURL(
+        new Blob([JSON.stringify(data, null, 2)], { type: "application/json" }),
+      );
+      a.download = live ? "rsinferskill.json" : "rsinferskill-demo.json";
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 500);
+    }
+    function add() {
+      modal(
+        "Import measured runs",
+        "<p>Paste a JSON object or array in chronological order. Replace the sample with a unique ID, environment, versions and baseline. Units in order are tok/s, ms, ms, % and seconds. Data stays in this browser.</p><textarea id=raw rows=16>" +
+          esc(
+            JSON.stringify(
+              { ...demo[0], id: "", correct: null, longStable: null },
+              null,
+              2,
+            ),
+          ) +
+          '</textarea><p>Throughput gain  ≥ 3%, other regressions  ≤ 5%. Both correctness and long-context checks must pass.</p><p id=err style="color:#c44"></p><button class=primary onclick="ingest()">Import and evaluate</button>',
+      );
+    }
+    function ingest() {
+      try {
+        let list = [].concat(JSON.parse(raw.value)),
+          seen = new Set(real.map((r) => r.id));
+        if (!list.length) throw Error("No runs supplied");
+        list.forEach((r, i) => {
+          if (
+            !r ||
+            ![...keys, "id"].every(
+              (k) => typeof r[k] === "string" && r[k].trim(),
+            ) ||
+            seen.has(r.id) ||
+            !skills.slice(1, 7).includes(r.skill) ||
+            !r.params ||
+            typeof r.params !== "object" ||
+            Array.isArray(r.params) ||
+            !Object.keys(r.params).length ||
+            ![r.correct, r.longStable].every((x) => typeof x === "boolean") ||
+            ![r.before, r.after].every(
+              (o) =>
+                o &&
+                metrics.every((k) => Number.isFinite(o[k]) && o[k] > 0) &&
+                o.memory <= 100,
+            )
+          )
+            throw Error(
+              "Row  " +
+                (i + 1) +
+                "  is invalid. Check the unique ID, parameters, metrics and booleans.",
+            );
+          seen.add(r.id);
+        });
+        let next = real.concat(list);
+        localStorage.setItem("rsinferskill-v1", JSON.stringify(next));
+        real = next;
+        live = true;
+        env = [...new Set(real.map(sig))].indexOf(sig(list.at(-1)));
+        box.close();
+        go(1);
+      } catch (e) {
+        err.textContent = e.message;
+      }
+    }
+    render();
+  </script>
+</html>
